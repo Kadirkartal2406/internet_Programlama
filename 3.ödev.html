@@ -1,0 +1,198 @@
+<!-- Kütüphane Web Otomasyon Sistemi Basit Örnek Projesi -->
+
+<!-- index.html -->
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kütüphane Otomasyon Sistemi</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; padding: 0; background: #f4f4f4; }
+        header { background: #333; color: #fff; padding: 20px; text-align: center; }
+        nav { background: #444; padding: 10px; display: flex; justify-content: center; gap: 20px; }
+        nav a { color: #fff; text-decoration: none; font-weight: bold; }
+        .container { max-width: 900px; margin: auto; padding: 20px; background: #fff; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Kütüphane Web Otomasyon Sistemi</h1>
+    </header>
+    <nav>
+        <a href="hakkimizda.html">Hakkımızda</a>
+        <a href="misyon.html">Misyon</a>
+        <a href="vizyon.html">Vizyon</a>
+        <a href="iletisim.html">İletişim</a>
+        <a href="login.html">Giriş Yap</a>
+        <a href="admin.html">Admin Paneli</a>
+    </nav>
+    <div class="container">
+        <h2>Hoş Geldiniz</h2>
+        <p>Kütüphane otomasyon sistemine hoş geldiniz. Menü üzerinden işlemlerinizi yapabilirsiniz.</p>
+    </div>
+</body>
+</html>
+
+<!-- hakkimizda.html -->
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8" />
+    <title>Hakkımızda</title>
+</head>
+<body>
+    <h1>Hakkımızda</h1>
+    <p>Kütüphanemiz öğrencilerin araştırma, eğitim ve bilgi ihtiyaçlarını karşılamak üzere kurulmuştur.</p>
+</body>
+</html>
+
+<!-- misyon.html -->
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8" />
+    <title>Misyon</title>
+</head>
+<body>
+    <h1>Misyonumuz</h1>
+    <p>Bilgiye erişimi kolaylaştırmak ve tüm kullanıcılarımıza kaliteli hizmet sunmak.</p>
+</body>
+</html>
+
+<!-- vizyon.html -->
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8" />
+    <title>Vizyon</title>
+</head>
+<body>
+    <h1>Vizyonumuz</h1>
+    <p>Türkiye'nin en modern ve dijital odaklı kütüphanelerinden biri olmak.</p>
+</body>
+</html>
+
+<!-- iletisim.html -->
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8" />
+    <title>İletişim</title>
+</head>
+<body>
+    <h1>İletişim</h1>
+    <p>Adres: Üniversite Caddesi No:10</p>
+    <p>Email: bilgi@kutuphane.com</p>
+</body>
+</html>
+
+<!-- login.html -->
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8" />
+    <title>Giriş Yap</title>
+</head>
+<body>
+    <h1>Giriş Formu</h1>
+    <form>
+        <label>Kullanıcı Adı:</label><br>
+        <input type="text" /><br><br>
+        <label>Şifre:</label><br>
+        <input type="password" /><br><br>
+        <button type="submit">Giriş Yap</button>
+    </form>
+</body>
+</html>
+
+<!-- admin.html -->
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8" />
+    <title>Admin Paneli</title>
+</head>
+<body>
+    <h1>Admin Paneli</h1>
+    <ul>
+        <li>Kitap ekle</li>
+        <li>Kitap sil</li>
+        <li>Üye yönetimi</li>
+        <li>Raporlar</li>
+    </ul>
+</body>
+</html>
+
+
+<!-- backend/config.php -->
+<?php
+session_start();
+$conn = new mysqli("localhost", "root", "", "kutuphane");
+if ($conn->connect_error) die("DB bağlantı hatası: " . $conn->connect_error);
+?>
+
+<!-- backend/login.php -->
+<?php
+session_start();
+require "config.php";
+$kulad = $_POST['kulad'] ?? '';
+$sifre = $_POST['sifre'] ?? '';
+$sql = "SELECT * FROM users WHERE kulad=? AND sifre=?";
+$stmt = $conn->prepare($sql);
+$stmt->bind_param("ss", $kulad, $sifre);
+$stmt->execute();
+$result = $stmt->get_result();
+if ($result->num_rows > 0) {
+    $user = $result->fetch_assoc();
+    $_SESSION['kulad'] = $user['kulad'];
+    $_SESSION['rol'] = $user['rol'];
+    if ($user['rol'] === 'admin') header("Location: ../admin_panel.php");
+    else header("Location: ../uye_panel.php");
+} else {
+    echo "Hatalı giriş";
+}
+?>
+
+<!-- admin_panel.php -->
+<?php
+session_start();
+if (!isset($_SESSION['kulad']) || $_SESSION['rol'] !== 'admin') die("Erişim reddedildi");
+?>
+<h1>Admin Paneli</h1>
+<p>Hoş geldin, <?php echo $_SESSION['kulad']; ?>!</p>
+
+<!-- uye_panel.php -->
+<?php
+session_start();
+if (!isset($_SESSION['kulad']) || $_SESSION['rol'] !== 'uye') die("Erişim reddedildi");
+?>
+<h1>Üye Paneli</h1>
+<p>Hoş geldin, <?php echo $_SESSION['kulad']; ?>!</p>
+
+<!-- kullanıcı adı değiştirme (update_username.php) -->
+<?php
+session_start();
+require "backend/config.php";
+$yeni = $_POST['yeni'] ?? '';
+$kulad = $_SESSION['kulad'];
+$sql = "UPDATE users SET kulad=? WHERE kulad=?";
+$stmt = $conn->prepare($sql);
+$stmt->bind_param("ss", $yeni, $kulad);
+$stmt->execute();
+$_SESSION['kulad'] = $yeni;
+echo "Kullanıcı adı güncellendi";
+?>
+
+<!-- şifre değiştirme (update_password.php) -->
+<?php
+session_start();
+require "backend/config.php";
+$sifre = $_POST['sifre'] ?? '';
+$kulad = $_SESSION['kulad'];
+$sql = "UPDATE users SET sifre=? WHERE kulad=?";
+$stmt = $conn->prepare($sql);
+$stmt->bind_param("ss", $sifre, $kulad);
+$stmt->execute();
+echo "Şifre güncellendi";
+?>
